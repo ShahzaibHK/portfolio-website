@@ -328,14 +328,14 @@ ul { list-style: none; }
     height: 3rem; /* Prevents layout shift during typing */
 }
 
-.cursor {
-    display: inline-block;
-    width: 3px;
-    background-color: var(--accent-color);
-    animation: blink 1s step-end infinite;
+#typing-text {
+    border-right: 3px solid var(--accent-color);
+    padding-right: 4px;
+    animation: cursor-blink 1s step-end infinite;
 }
 
 @keyframes blink { 50% { opacity: 0; } }
+@keyframes cursor-blink { 50% { border-color: transparent; } }
 
 .tagline {
     font-size: 1.15rem;
