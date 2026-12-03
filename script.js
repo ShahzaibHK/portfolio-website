@@ -281,6 +281,40 @@ document.querySelectorAll('.project-card .project-info').forEach(info => {
     info.prepend(path);
 });
 
+// --- Netlify Contact Form (AJAX submit) ---
+const contactForm = document.querySelector('form[name="contact"]');
+if (contactForm) {
+    contactForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = contactForm.querySelector('button[type="submit"]');
+        const btnText = btn.querySelector('.btn-text');
+        const originalHTML = btnText.innerHTML;
+        btnText.textContent = 'Sending...';
+        btn.disabled = true;
+
+        try {
+            const res = await fetch('/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams(new FormData(contactForm)).toString()
+            });
+            if (res.ok) {
+                btnText.innerHTML = 'Message Sent! <i class="fas fa-check"></i>';
+                contactForm.reset();
+            } else {
+                btnText.textContent = 'Failed — Try Again';
+            }
+        } catch {
+            btnText.textContent = 'Failed — Try Again';
+        } finally {
+            setTimeout(() => {
+                btnText.innerHTML = originalHTML;
+                btn.disabled = false;
+            }, 3500);
+        }
+    });
+}
+
 /* =========================================================
    3D LAYER: WebGL hero scene + tilting code window
    ========================================================= */
