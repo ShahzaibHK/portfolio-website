@@ -199,13 +199,14 @@ document.querySelectorAll('[data-count]').forEach(el => counterObserver.observe(
 
 // --- 3D tilt on project cards ---
 if (finePointer && !reduceMotion) {
-    document.querySelectorAll('.project-card').forEach(card => {
+    document.querySelectorAll('.project-card, .skill-group, .stat-card:not(.feature-card), .edu-card, .cert-card, .timeline-content').forEach(card => {
         card.addEventListener('mousemove', e => {
             const r = card.getBoundingClientRect();
+            const k = r.width > 500 ? 4 : 10;
             const x = (e.clientX - r.left) / r.width - 0.5;
             const y = (e.clientY - r.top) / r.height - 0.5;
             card.style.transition = 'transform .1s linear, box-shadow .3s';
-            card.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-8px)`;
+            card.style.transform = `perspective(900px) rotateY(${x * k}deg) rotateX(${-y * k}deg) translateY(-8px)`;
         });
         card.addEventListener('mouseleave', () => {
             card.style.transition = 'transform .6s cubic-bezier(.2,.8,.2,1), box-shadow .3s';
@@ -217,7 +218,7 @@ if (finePointer && !reduceMotion) {
 // --- Hero particle network ---
 (function heroParticles() {
     const canvas = document.getElementById('hero-canvas');
-    if (!canvas || reduceMotion) return;
+    if (!canvas || reduceMotion || window.THREE) return;
     const ctx = canvas.getContext('2d');
     let w, h, dots = [], mouse = { x: -999, y: -999 }, running = true;
 
@@ -279,3 +280,116 @@ document.querySelectorAll('.project-card .project-info').forEach(info => {
     path.textContent = `~/projects/${slug}`;
     info.prepend(path);
 });
+
+/* =========================================================
+   3D LAYER: WebGL hero scene + tilting code window
+   ========================================================= */
+(function hero3D() {
+    const canvas = document.getElementById('hero-canvas');
+    if (!canvas || !window.THREE) return;
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); }
+    catch (e) { canvas.style.display = 'none'; return; }
+
+    const hero = canvas.parentElement, anchor = hero.querySelector('.hero-visual');
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    camera.position.z = 9;
+    const rig = new THREE.Group();
+    scene.add(rig);
+
+    const BLUE = 0x3b82f6, PURPLE = 0x8b5cf6, CYAN = 0x22d3ee;
+    scene.add(new THREE.AmbientLight(0x6366f1, 0.7));
+    const l1 = new THREE.PointLight(0x60a5fa, 2.2, 40); l1.position.set(5, 5, 6);
+    const l2 = new THREE.PointLight(0xa78bfa, 1.6, 40); l2.position.set(-5, -3, 4);
+    scene.add(l1, l2);
+
+    // Core: solid faceted crystal wrapped in a wireframe shell, two orbit rings
+    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, 1),
+        new THREE.MeshStandardMaterial({ color: 0x111a33, metalness: 0.7, roughness: 0.25, flatShading: true }));
+    const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(2.15, 1),
+        new THREE.MeshBasicMaterial({ color: BLUE, wireframe: true, transparent: true, opacity: 0.5 }));
+    const rings = [2.9, 3.5].map((r, i) => {
+        const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.016, 8, 140),
+            new THREE.MeshBasicMaterial({ color: i ? CYAN : PURPLE, transparent: true, opacity: 0.75 }));
+        m.rotation.set(1.2 + i * 0.5, i * 0.7, 0);
+        return m;
+    });
+    rig.add(core, shell, ...rings);
+
+    // Orbiting code "blocks"
+    const pivots = [];
+    for (let i = 0; i < 8; i++) {
+        const pivot = new THREE.Group();
+        pivot.rotation.set(Math.random() * 3, Math.random() * 3, 0);
+        const s = 0.2 + Math.random() * 0.22, col = i % 2 ? PURPLE : BLUE;
+        const cube = new THREE.Mesh(new THREE.BoxGeometry(s, s, s),
+            new THREE.MeshStandardMaterial({ color: col, metalness: 0.5, roughness: 0.3, emissive: col, emissiveIntensity: 0.4 }));
+        cube.position.x = 3.1 + Math.random() * 1.1;
+        pivot.add(cube);
+        pivot.userData.speed = 0.003 + Math.random() * 0.006;
+        rig.add(pivot); pivots.push(pivot);
+    }
+
+    // Depth particles
+    const N = 450, pos = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - .5) * 26; pos[i * 3 + 1] = (Math.random() - .5) * 14; pos[i * 3 + 2] = (Math.random() - .5) * 12; }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const stars = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x93c5fd, size: 0.045, transparent: true, opacity: 0.8 }));
+    scene.add(stars);
+
+    // Place the object behind the code window
+    function resize() {
+        const w = hero.clientWidth, h = hero.clientHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h; camera.updateProjectionMatrix();
+        const hh = Math.tan(22.5 * Math.PI / 180) * camera.position.z, hw = hh * camera.aspect;
+        const hr = hero.getBoundingClientRect(), ar = anchor.getBoundingClientRect();
+        const cx = (ar.left + ar.width / 2 - hr.left) / w, cy = (ar.top + ar.height / 2 - hr.top) / h;
+        rig.position.set((cx * 2 - 1) * hw, -(cy * 2 - 1) * hh, 0);
+        rig.scale.setScalar(Math.max(0.55, Math.min(1, w / 1000)));
+        if (reduceMotion) renderer.render(scene, camera);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    window.addEventListener('load', resize);
+
+    let mx = 0, my = 0, running = true, looping = false;
+    hero.addEventListener('mousemove', e => {
+        const r = hero.getBoundingClientRect();
+        mx = (e.clientX - r.left) / r.width - 0.5;
+        my = (e.clientY - r.top) / r.height - 0.5;
+    });
+
+    function loop() {
+        if (!running) { looping = false; return; }
+        core.rotation.x += 0.004; core.rotation.y += 0.006;
+        shell.rotation.x -= 0.003; shell.rotation.y -= 0.004;
+        rings[0].rotation.z += 0.004; rings[1].rotation.z -= 0.003;
+        pivots.forEach(p => { p.rotation.y += p.userData.speed; p.children[0].rotation.x += 0.02; });
+        stars.rotation.y += 0.0005;
+        stars.position.y = scrollY * 0.004;                       // scroll parallax
+        rig.rotation.y += (mx * 0.9 - rig.rotation.y) * 0.05;     // mouse parallax
+        rig.rotation.x += (my * 0.6 - rig.rotation.x) * 0.05;
+        renderer.render(scene, camera);
+        requestAnimationFrame(loop);
+    }
+    function start() { if (!looping && !reduceMotion) { looping = true; loop(); } }
+    new IntersectionObserver(([e]) => { running = e.isIntersecting; if (running) start(); }).observe(hero);
+    start();
+})();
+
+// --- Code window follows the mouse in 3D ---
+(function tiltCodeWindow() {
+    const hero = document.querySelector('.hero'), win = document.querySelector('.code-window');
+    if (!hero || !win || !finePointer || reduceMotion) return;
+    hero.addEventListener('mousemove', e => {
+        const r = hero.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        win.style.setProperty('--ry', (-12 + x * 16) + 'deg');
+        win.style.setProperty('--rx', (5 - y * 12) + 'deg');
+    });
+    hero.addEventListener('mouseleave', () => { win.style.removeProperty('--ry'); win.style.removeProperty('--rx'); });
+})();

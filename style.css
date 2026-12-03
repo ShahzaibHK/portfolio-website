@@ -1046,3 +1046,39 @@ body { background: transparent; }
 @media (max-width: 992px) { .hero-visual { margin-top: 3rem; } .code-window { margin: 0 auto; } }
 @media (max-width: 480px) { .cw-body { font-size: .7rem; padding: 1rem .8rem; } .hero-visual .icon-1, .hero-visual .icon-2 { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ln { width: auto; } }
+
+/* =========================================================
+   3D LAYER
+   ========================================================= */
+#hero-canvas {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.hero-visual { perspective: 1400px; }
+.code-window {
+    transform: rotateY(var(--ry, -12deg)) rotateX(var(--rx, 5deg));
+    transition: transform .25s ease-out;
+    animation: bob 6s ease-in-out infinite;
+    box-shadow: -18px 24px 60px rgba(0,0,0,.6), 0 0 70px rgba(99,102,241,.25), inset 0 1px 0 rgba(255,255,255,.08);
+}
+@keyframes bob { 50% { translate: 0 -12px; } }
+
+/* Extruded hero name */
+.name { text-shadow: 1px 1px 0 #1d4ed8, 2px 2px 0 #1d4ed8, 3px 3px 0 #1e40af, 4px 4px 0 #1e3a8a, 5px 5px 0 #172554, 8px 10px 16px rgba(0,0,0,.6); }
+.name .gradient-text { text-shadow: none; filter: drop-shadow(3px 4px 0 rgba(30,58,138,.9)) drop-shadow(6px 10px 14px rgba(0,0,0,.55)); }
+
+/* Sections swing up in 3D as they appear */
+.scroll-reveal { transform: perspective(1000px) rotateX(14deg) translateY(40px); transform-origin: 50% 100%; }
+.scroll-reveal.active { transform: none; }
+.hero-content.scroll-reveal { transform: none; }
+
+/* Deeper cards */
+.glass-panel { box-shadow: 0 1px 0 rgba(255,255,255,.07) inset, 0 18px 40px rgba(0,0,0,.35); }
+.hover-lift:hover { box-shadow: 0 30px 60px rgba(0,0,0,.5), 0 0 30px rgba(99,102,241,.3); }
+.btn-primary { box-shadow: 0 6px 0 #1e3a8a, 0 14px 24px rgba(59,130,246,.35); transition: transform .15s, box-shadow .15s; }
+.btn-primary:active { transform: translateY(4px); box-shadow: 0 2px 0 #1e3a8a, 0 6px 12px rgba(59,130,246,.3); }
+
+@media (prefers-reduced-motion: reduce) {
+    .scroll-reveal, .scroll-reveal.active { transform: none; }
+    .code-window { animation: none; }
+}
