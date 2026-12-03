@@ -459,7 +459,8 @@
                 </div>
 
                 <div class="contact-form-col scroll-reveal delay-200">
-                    <form name="contact" method="POST" data-netlify="true" class="glass-form glass-panel">
+                    <form name="contact" action="https://api.web3forms.com/submit" method="POST" class="glass-form glass-panel">
+                        <input type="hidden" name="access_key" value="9e0cf627-faa4-41e4-a7ea-458773c0cd52">
                         <div class="form-group">
                             <label>Name</label>
                             <input type="text" name="name" placeholder="Enter your name" required class="glass-input">

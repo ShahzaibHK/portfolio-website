@@ -293,12 +293,12 @@ if (contactForm) {
         btn.disabled = true;
 
         try {
-            const res = await fetch('/', {
+            const res = await fetch('https://api.web3forms.com/submit', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: new URLSearchParams(new FormData(contactForm)).toString()
+                body: new FormData(contactForm)
             });
-            if (res.ok) {
+            const data = await res.json();
+            if (res.ok && data.success) {
                 btnText.innerHTML = 'Message Sent! <i class="fas fa-check"></i>';
                 contactForm.reset();
             } else {
