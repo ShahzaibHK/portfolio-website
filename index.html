@@ -459,18 +459,18 @@
                 </div>
 
                 <div class="contact-form-col scroll-reveal delay-200">
-                    <form class="glass-form glass-panel">
+                    <form name="contact" method="POST" data-netlify="true" class="glass-form glass-panel">
                         <div class="form-group">
                             <label>Name</label>
-                            <input type="text" placeholder="Enter your name" required class="glass-input">
+                            <input type="text" name="name" placeholder="Enter your name" required class="glass-input">
                         </div>
                         <div class="form-group">
                             <label>Email</label>
-                            <input type="email" placeholder="Enter your email" required class="glass-input">
+                            <input type="email" name="email" placeholder="Enter your email" required class="glass-input">
                         </div>
                         <div class="form-group">
                             <label>Message</label>
-                            <textarea rows="5" placeholder="Your message..." required class="glass-input"></textarea>
+                            <textarea name="message" rows="5" placeholder="Your message..." required class="glass-input"></textarea>
                         </div>
                         <button type="submit" class="btn btn-primary magnetic w-100"><span class="btn-text">Send Message <i class="fas fa-paper-plane"></i></span></button>
                     </form>
