@@ -1,3 +1,21 @@
+// --- Mobile Menu Toggle ---
+const hamburger = document.querySelector('.hamburger');
+const navLinksContainer = document.querySelector('.nav-links');
+
+if (hamburger && navLinksContainer) {
+    hamburger.addEventListener('click', () => {
+        hamburger.classList.toggle('active');
+        navLinksContainer.classList.toggle('active');
+    });
+
+    document.querySelectorAll('.nav-links li a').forEach(link => {
+        link.addEventListener('click', () => {
+            hamburger.classList.remove('active');
+            navLinksContainer.classList.remove('active');
+        });
+    });
+}
+
 // --- Sticky Navbar ---
 const navbar = document.getElementById('navbar');
 window.addEventListener('scroll', () => {
